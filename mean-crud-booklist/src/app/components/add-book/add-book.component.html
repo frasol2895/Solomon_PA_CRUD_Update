@@ -1,0 +1,22 @@
+<main class="container editor">
+  <h2>{{ id ? 'Edit book' : 'Add book' }}</h2>
+  <p *ngIf="!ready && !error">Loading book…</p>
+  <p *ngIf="error" role="alert">{{ error }}</p>
+  <form *ngIf="ready" [formGroup]="bookForm" (ngSubmit)="onSubmit()">
+    <label for="isbn">ISBN</label>
+    <input id="isbn" formControlName="isbn" required>
+    <label for="title">Title</label>
+    <input id="title" formControlName="title" required>
+    <label for="author">Author</label>
+    <input id="author" formControlName="author" required>
+    <label for="description">Description</label>
+    <textarea id="description" formControlName="description" rows="2" required></textarea>
+    <label for="published_year">Published Year</label>
+    <input id="published_year" formControlName="published_year" required>
+    <label for="publisher">Publisher</label>
+    <input id="publisher" formControlName="publisher" required>
+    <div><button class="btn" type="submit" [disabled]="bookForm.invalid || saving">{{ id ? 'Save changes' : 'Add book' }}</button>
+    <a routerLink="/books-list">Cancel</a></div>
+  </form>
+  <a *ngIf="!ready && error" routerLink="/books-list">Back to books</a>
+</main>

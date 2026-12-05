@@ -1,0 +1,2 @@
+td:last-child a, td:last-child button {display:block; margin-bottom:5px}
+td:last-child button {background:white; color:#843532; border:1px solid #be918e; border-radius:4px; padding:3px 7px; cursor:pointer}

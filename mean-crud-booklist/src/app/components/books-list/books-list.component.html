@@ -1,0 +1,13 @@
+<main class="container">
+  <h2>Books List</h2>
+  <p *ngIf="deleteError" role="alert">{{ deleteError }}</p>
+  <div class="table-responsive"><table>
+    <thead><tr><th>ISBN</th><th>Title</th><th>Author</th><th>Description</th><th>Published Year</th><th>Publisher</th><th>Actions</th></tr></thead>
+    <tbody><tr *ngFor="let book of Books">
+      <td>{{ book.isbn }}</td><td>{{ book.title }}</td><td>{{ book.author }}</td>
+      <td>{{ book.description }}</td><td>{{ book.published_year }}</td><td>{{ book.publisher }}</td>
+      <td><a [routerLink]="['/edit-book', book._id]">Edit</a>
+        <button type="button" (click)="onDelete(book._id)">Delete</button></td>
+    </tr></tbody>
+  </table></div>
+</main>

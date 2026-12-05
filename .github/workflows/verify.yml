@@ -1,0 +1,38 @@
+name: Verify book updates
+on:
+  workflow_dispatch:
+  push:
+    paths: ['mean-crud-booklist/**', 'scripts/**', '.github/workflows/verify.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+      - run: npm ci --prefix mean-crud-booklist && npm ci --prefix mean-crud-booklist/node-rest-api
+      - run: npm install --prefix "$RUNNER_TEMP/browser" playwright@1.48.2 && "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Build and test against MongoDB
+        env:
+          NG_CLI_ANALYTICS: 'false'
+        run: |
+          cd mean-crud-booklist
+          node node_modules/@angular/cli/bin/ng build
+          node ../scripts/seed.cjs
+          node node-rest-api/node-backend/index.js &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8000/api >/dev/null && break; sleep 1; done
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node ../scripts/verify-update.cjs
+      - name: Save screenshots beside README
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 01-before-update.png 02-edit-book.png 03-after-reload.png
+          git diff --cached --quiet || git commit -m "Capture verified book update in the running app"
+          git push
